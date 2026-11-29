@@ -5,6 +5,7 @@ const { randomBytes, randomUUID, scryptSync, timingSafeEqual } = require('node:c
 const { DatabaseSync } = require('node:sqlite');
 
 function createStore(dbPath = process.env.DB_PATH || path.join(__dirname, 'data', 'store.sqlite')) {
+  const publicRoot = fs.existsSync(path.join(__dirname, 'index.html')) ? __dirname : path.resolve(__dirname, '..');
   if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
   db.exec(`PRAGMA foreign_keys=ON;
@@ -42,11 +43,11 @@ function createStore(dbPath = process.env.DB_PATH || path.join(__dirname, 'data'
       if (parts[0] !== 'api') {
         if (!['GET','HEAD'].includes(req.method)) return send(405,{error:'Method not allowed.'});
         let target;
-        if (url.pathname === '/assets/bootstrap/bootstrap.min.css') target = path.resolve(__dirname,'assets/bootstrap/bootstrap.min.css');
+        if (url.pathname === '/assets/bootstrap/bootstrap.min.css') target = path.resolve(publicRoot,'assets/bootstrap/bootstrap.min.css');
         else {
           const name = decodeURIComponent(url.pathname).replace(/^\//,'') || 'index.html';
           if (!/^(?:[a-zA-Z0-9_-]+\.html|app\.js|theme\.css|images\/[a-zA-Z0-9_-]+\.svg)$/.test(name)) return send(404,{error:'Not found.'});
-          target = path.join(__dirname,name);
+          target = path.join(publicRoot,name);
         }
         if (!fs.existsSync(target)) return send(404,{error:'Not found.'});
         res.writeHead(200,{'Content-Type': ({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml'})[path.extname(target)],'X-Content-Type-Options':'nosniff'});
