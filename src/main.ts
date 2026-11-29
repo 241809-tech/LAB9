@@ -3,9 +3,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { RequestPipelineExceptionFilter } from './pipeline';
 import { createStore } from '../server';
+import * as path from 'node:path';
 
 async function bootstrap() {
-  const upstream = createStore();
+  const databasePath = process.env.DB_PATH || path.join(process.cwd(), 'data', 'store.sqlite');
+  const upstream = createStore(databasePath);
   await new Promise<void>((resolve, reject) => {
     upstream.once('error', reject);
     upstream.listen(0, '127.0.0.1', resolve);
